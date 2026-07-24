@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Résidence Chez-Nous",
+    "slug": "residence-chez-nous",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#A67C3D"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.residencechez.nous"
+    },
+    "android": {
+      "package": "com.residencechez.nous",
+      "adaptiveIcon": {
+        "backgroundColor": "#A67C3D"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "experiments": {
+      "baseUrl": "/residence-chez-nous"
+    }
+  }
+}
