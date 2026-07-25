@@ -2,12 +2,10 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../theme/colors";
-import { useAuth } from "../context/AuthContext";
-import { USERS_BY_EMAIL } from "../theme/users";
+import { useCurrentUser } from "../context/UserContext";
 
 export default function ProfileScreen() {
-  const { user, profile, logout } = useAuth();
-  const entries = Object.entries(USERS_BY_EMAIL);
+  const { currentUser, users, clearUser } = useCurrentUser();
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
@@ -16,8 +14,8 @@ export default function ProfileScreen() {
       </View>
 
       <View style={{ paddingHorizontal: 20 }}>
-        {entries.map(([email, u]) => (
-          <View key={email} style={styles.row}>
+        {users.map((u) => (
+          <View key={u.id} style={styles.row}>
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>{u.initials}</Text>
             </View>
@@ -25,7 +23,7 @@ export default function ProfileScreen() {
               <Text style={styles.name}>{u.name}</Text>
               <Text style={styles.role}>{u.role}</Text>
             </View>
-            {user?.email === email && (
+            {currentUser?.id === u.id && (
               <View style={styles.youBadge}>
                 <Text style={styles.youText}>vous</Text>
               </View>
@@ -33,9 +31,9 @@ export default function ProfileScreen() {
           </View>
         ))}
 
-        <TouchableOpacity style={styles.logoutButton} onPress={logout}>
-          <Ionicons name="log-out-outline" size={16} color={colors.confirmedText} />
-          <Text style={styles.logoutText}>Se déconnecter</Text>
+        <TouchableOpacity style={styles.logoutButton} onPress={clearUser}>
+          <Ionicons name="swap-horizontal-outline" size={16} color={colors.confirmedText} />
+          <Text style={styles.logoutText}>Changer d'utilisateur</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>

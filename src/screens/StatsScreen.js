@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView } fr
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../theme/colors";
 import { useReservations } from "../hooks/useReservations";
-import { useAuth } from "../context/AuthContext";
+import { useCurrentUser } from "../context/UserContext";
 import { daysInMonth, addMonths, monthLabel, toISO, nightsBetween } from "../utils/dates";
 
 function formatFCFA(n) {
@@ -21,8 +21,8 @@ function nightsInMonth(res, year, month) {
 }
 
 export default function StatsScreen() {
-  const { user } = useAuth();
-  const { reservations } = useReservations(undefined, user?.email);
+  const { currentUser } = useCurrentUser();
+  const { reservations } = useReservations(undefined, currentUser?.id);
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());

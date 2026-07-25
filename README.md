@@ -5,15 +5,25 @@ avec un accès partagé entre 3 utilisateurs : le propriétaire, le gestionnaire
 
 ## Fonctionnalités incluses
 
-- Connexion par compte (email/mot de passe) — 1 compte par utilisateur
+- **Sélection du profil au démarrage** — pas de compte ni de mot de passe, on choisit juste
+  "Vous", "Gestionnaire" ou "Épouse" au lancement de l'app
 - **Calendrier partagé sur tous les mois de l'année**, avec navigation mois précédent / mois suivant
-- Ajout / modification / suppression de réservations, synchronisé en temps réel entre les 3 comptes (Firestore)
+- Ajout / modification / suppression de réservations, synchronisé en temps réel entre les 3 profils (Firestore)
 - Fiche client : nom, téléphone, dates complètes, nombre de personnes, **nombre de nuitées calculé automatiquement**,
   **prix par nuitée**, prix total calculé automatiquement, statut (confirmée / en attente), notes internes
 - **Statistiques par mois** : taux d'occupation, nuitées réservées, revenu confirmé, revenu en attente, prix moyen par nuitée
 - **Notification en direct** : une bannière apparaît quand un autre membre de l'équipe ajoute une réservation
   pendant que l'app est ouverte (voir limite ci-dessous)
 - Traçabilité : chaque réservation garde en mémoire qui l'a créée
+
+### ⚠️ À savoir sur cette version simplifiée
+
+Pour éviter d'avoir à créer des comptes et des mots de passe, cette version **n'a pas
+d'authentification**. Concrètement : toute personne qui obtiendrait le lien de l'app (ou la
+configuration Firebase) pourrait techniquement voir et modifier les réservations, sans avoir
+besoin de s'identifier. Pour 3 personnes de confiance dans un cadre familial, c'est un risque
+raisonnable. Si vous changez d'avis plus tard, on pourra réactiver les comptes email/mot de passe
+sans tout reconstruire.
 
 ### À propos des notifications
 
@@ -35,12 +45,10 @@ Sur votre ordinateur (Windows, Mac ou Linux) :
 ## 2. Configurer Firebase (gratuit)
 
 1. Aller sur https://console.firebase.google.com et créer un projet (ex : "residence-chez-nous")
-2. Dans **Authentication** → **Sign-in method**, activer "E-mail/mot de passe"
-3. Dans **Authentication** → **Users**, créer 3 comptes (propriétaire, gestionnaire, épouse) avec un email et un mot de passe pour chacun
-4. Dans **Firestore Database**, créer une base de données (mode production)
-5. Dans **Paramètres du projet** → **Vos applications**, ajouter une application Web (icône `</>`) et copier
-   les valeurs affichées dans le fichier `firebaseConfig.js` de ce projet (remplacer les `REMPLACER_MOI`)
-6. Ouvrir `src/theme/users.js` et remplacer les 3 adresses email par celles que vous avez créées à l'étape 3
+2. Dans **Firestore Database**, créer une base de données (mode production)
+3. Dans **Paramètres du projet** → **Vos applications**, ajouter une application Web (icône `</>`) et copier
+   les valeurs affichées dans le fichier `firebaseConfig.js` de ce projet
+4. (optionnel) Ouvrir `src/theme/users.js` pour personnaliser les noms des 3 profils
 
 ### Règles de sécurité Firestore recommandées (à coller dans Firestore > Règles)
 
@@ -49,13 +57,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /reservations/{reservationId} {
-      allow read, write: if request.auth != null;
+      allow read, write: if true;
     }
   }
 }
 ```
 
-Cela limite l'accès aux 3 comptes connectés uniquement.
+⚠️ Ces règles ouvrent l'accès à toute personne connaissant votre configuration Firebase (voir
+l'encadré plus haut). C'est le compromis de cette version simplifiée sans comptes.
 
 ## 3. Installer et lancer le projet
 
@@ -82,24 +91,20 @@ installée) reste plus fluide — la version web est surtout utile pour un accè
 
 ### Étape 1 — créer le dépôt GitHub
 
-**Option la plus simple** : nommez votre dépôt GitHub exactement `VOTRE-NOM-UTILISATEUR.github.io`
-(remplacez par votre propre nom d'utilisateur GitHub). L'application sera alors accessible directement à
-`https://VOTRE-NOM-UTILISATEUR.github.io`, sans complication — dans ce cas, retirez la ligne
-`experiments.baseUrl` du fichier `app.json` (elle ne sert que pour un sous-chemin).
+Votre lien final sera : `https://residenchez-nous.github.io/residence-chez-nous`
 
-Si vous préférez un autre nom de dépôt (ex : `residence-chez-nous`), l'app sera servie sur
-`https://VOTRE-NOM-UTILISATEUR.github.io/residence-chez-nous` — dans ce cas, vérifiez juste que
-`experiments.baseUrl` dans `app.json` correspond bien au nom de votre dépôt (déjà réglé sur
-`/residence-chez-nous` par défaut dans ce projet).
+1. Connectez-vous sur https://github.com avec votre compte `residenchez-nous`
+2. Cliquez sur **"New repository"**, nommez-le exactement `residence-chez-nous`, laissez-le
+   **public** (nécessaire pour que GitHub Pages soit gratuit), puis **"Create repository"**
 
-Poussez ensuite le projet sur ce dépôt :
+Poussez ensuite le projet sur ce dépôt (dans le terminal, à la racine du projet) :
 
 ```bash
 git init
 git add .
 git commit -m "Version initiale"
 git branch -M main
-git remote add origin https://github.com/VOTRE-NOM-UTILISATEUR/VOTRE-DEPOT.git
+git remote add origin https://github.com/residenchez-nous/residence-chez-nous.git
 git push -u origin main
 ```
 
@@ -138,7 +143,7 @@ residence-chez-nous/
   App.js                        point d'entrée
   firebaseConfig.js              connexion à Firebase (à compléter)
   src/
-    context/AuthContext.js       gestion de la connexion
+    context/UserContext.js       sélection du profil (Vous / Gestionnaire / Épouse)
     context/ToastContext.js      notifications en direct dans l'app
     hooks/useReservations.js     lecture/écriture des réservations en temps réel
     utils/dates.js                calculs de dates (mois, nuitées, formatage)
@@ -151,6 +156,7 @@ residence-chez-nous/
 
 ## Prochaines évolutions possibles
 
+- Réactiver des comptes sécurisés (email/mot de passe) si le besoin s'en fait sentir
 - Vraies notifications push (téléphone verrouillé), via Cloud Functions + expo-notifications
 - Synchronisation avec Airbnb / Booking.com (calendrier iCal)
 - Export des statistiques en PDF ou Excel

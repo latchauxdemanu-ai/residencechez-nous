@@ -1,37 +1,22 @@
-// Configuration Firebase
+// Configuration Firebase — projet "residence-chez-nous"
 // -----------------------------------------------------------------------
-// 1. Allez sur https://console.firebase.google.com et créez un projet
-//    (gratuit, plan "Spark" suffit largement pour 3 utilisateurs).
-// 2. Dans "Authentication" > "Sign-in method", activez "E-mail/mot de passe"
-//    puis créez 3 comptes (vous, gestionnaire, épouse) avec "Ajouter un utilisateur".
-// 3. Dans "Firestore Database", créez une base en mode production.
-// 4. Dans "Paramètres du projet" > "Vos applications", ajoutez une app Web
-//    et copiez les valeurs ci-dessous.
+// Version simplifiée : pas de comptes ni de mots de passe.
+// Il ne reste qu'une seule chose à faire côté Firebase :
+// créer la base de données Firestore (mode production) et coller les
+// règles de sécurité du README.
 // -----------------------------------------------------------------------
 
 import { initializeApp } from "firebase/app";
-import { initializeAuth, getAuth, getReactNativePersistence } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Platform } from "react-native";
 
 const firebaseConfig = {
-  apiKey: "REMPLACER_MOI",
-  authDomain: "REMPLACER_MOI.firebaseapp.com",
-  projectId: "REMPLACER_MOI",
-  storageBucket: "REMPLACER_MOI.appspot.com",
-  messagingSenderId: "REMPLACER_MOI",
-  appId: "REMPLACER_MOI",
+  apiKey: "AIzaSyDoVR6cchX1C7eWrTFZjcYWdaGb2bgYRMM",
+  authDomain: "residence-chez-nous.firebaseapp.com",
+  projectId: "residence-chez-nous",
+  storageBucket: "residence-chez-nous.firebasestorage.app",
+  messagingSenderId: "754614466408",
+  appId: "1:754614466408:web:3207d6f945bea18e2448dd",
 };
 
 const app = initializeApp(firebaseConfig);
-
-// Sur mobile (Android/iOS), on utilise AsyncStorage pour rester connecté.
-// Sur le web (ex : version publiée sur GitHub Pages), Firebase gère déjà
-// la persistance de connexion dans le navigateur, donc on utilise getAuth().
-export const auth =
-  Platform.OS === "web"
-    ? getAuth(app)
-    : initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) });
-
 export const db = getFirestore(app);

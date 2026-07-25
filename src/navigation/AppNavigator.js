@@ -4,7 +4,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, View } from "react-native";
 
-import { useAuth } from "../context/AuthContext";
+import { useCurrentUser } from "../context/UserContext";
 import { colors } from "../theme/colors";
 import LoginScreen from "../screens/LoginScreen";
 import CalendarScreen from "../screens/CalendarScreen";
@@ -44,9 +44,9 @@ function MainTabs() {
 }
 
 export default function AppNavigator() {
-  const { user, initializing } = useAuth();
+  const { currentUser, loading } = useCurrentUser();
 
-  if (initializing) {
+  if (loading) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }}>
         <ActivityIndicator color={colors.accent} />
@@ -54,5 +54,5 @@ export default function AppNavigator() {
     );
   }
 
-  return <NavigationContainer>{user ? <MainTabs /> : <LoginScreen />}</NavigationContainer>;
+  return <NavigationContainer>{currentUser ? <MainTabs /> : <LoginScreen />}</NavigationContainer>;
 }

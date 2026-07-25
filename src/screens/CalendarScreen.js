@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, SafeAreaView, Animated } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../theme/colors";
-import { useAuth } from "../context/AuthContext";
+import { useCurrentUser } from "../context/UserContext";
 import { useReservations } from "../hooks/useReservations";
 import ReservationModal from "../components/ReservationModal";
 import { daysInMonth, firstDayOffset, addMonths, monthLabel, toISO, WEEKDAYS_FR } from "../utils/dates";
@@ -22,7 +22,7 @@ function formatFCFA(n) {
 }
 
 export default function CalendarScreen() {
-  const { profile, user } = useAuth();
+  const { currentUser } = useCurrentUser();
   const { showToast } = useToast();
   const today = new Date();
   const [viewYear, setViewYear] = useState(today.getFullYear());
@@ -30,7 +30,7 @@ export default function CalendarScreen() {
 
   const { reservations, addReservation, updateReservation, deleteReservation } = useReservations(
     (data) => showToast(`Nouvelle réservation : ${data.client} (ajoutée par un autre membre)`),
-    user?.email
+    currentUser?.id
   );
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -66,8 +66,8 @@ export default function CalendarScreen() {
       await updateReservation(editing.id, data);
       showToast("Réservation mise à jour");
     } else {
-      await addReservation(data, user?.email || "inconnu");
-      showToast(`Réservation ajoutée par ${profile?.name}`);
+      await addReservation(data, currentUser?.id || "inconnu");
+      showToast(`Réservation ajoutée par ${currentUser?.name}`);
     }
     setModalVisible(false);
   }
@@ -88,7 +88,7 @@ export default function CalendarScreen() {
       <View style={styles.header}>
         <Text style={styles.eyebrow}>POINTE-NOIRE · 3 ACCÈS</Text>
         <Text style={styles.title}>Résidence Chez-Nous</Text>
-        <Text style={styles.welcome}>Bonjour {profile?.name} 👋</Text>
+        <Text style={styles.welcome}>Bonjour {currentUser?.name} 👋</Text>
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }}>
